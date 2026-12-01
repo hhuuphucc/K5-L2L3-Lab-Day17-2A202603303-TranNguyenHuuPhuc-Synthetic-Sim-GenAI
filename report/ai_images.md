@@ -1,7 +1,32 @@
 # Ảnh sinh bằng AI
 
 - Model / công cụ:
+  - **Gemini Image Generation (`gemini-3.1-flash-image`)**: sinh 14 ảnh (`g1_01`–`g1_03`, `g2_01`–`g2_03`, `g3_01`–`g3_03`, `g4_01`–`g4_03`, `g5_01`–`g5_02`).
+  - **Stable Diffusion v1.5 (`stable-diffusion-v1-5/stable-diffusion-v1-5`)** chạy trên Google Colab (T4 GPU, `torch.float16`, `num_inference_steps=30`, `768×432`): sinh 11 ảnh (`g1_04`–`g1_05`, `g2_04`–`g2_05`, `g3_04`–`g3_05`, `g4_04`–`g4_05`, `g5_03`–`g5_05`).
 - Prompt (ghi các prompt đã dùng):
-- Số ảnh sinh ra:            Số ảnh giữ lại:
+  - **G1 (Trẻ em xuất hiện từ sau xe buýt đang đỗ):**
+    - `dashcam photo, eye-level windshield view, Vietnamese residential street, child stepping out from behind a parked bus, daytime, realistic`
+    - `dashcam photo, eye-level windshield view, Vietnamese school zone street, child walking out beside a parked city bus, afternoon, realistic`
+  - **G2 (Đêm mưa, người băng qua đường):**
+    - `dashcam photo, eye-level windshield view, Hanoi street at night, heavy rain streaks, pedestrian with raincoat crossing road, wet asphalt reflections`
+    - `dashcam photo, eye-level windshield view, Vietnamese city street at night in rain, people crossing crosswalk with umbrellas, car headlights reflecting on wet road`
+  - **G3 (Ngõ hẹp ban ngày, nhiều người và xe đỗ):**
+    - `dashcam photo, eye-level windshield view, narrow Vietnamese alley, parked cars on the side, pedestrians walking, motorbikes, daytime, realistic`
+    - `dashcam photo, eye-level windshield view, narrow Hanoi lane with shopfronts, parked sedan, people walking ahead, daytime, realistic`
+  - **G4 (Sương mù hoặc ngược sáng):**
+    - `dashcam photo, eye-level windshield view, Vietnamese mountain highway and suburban road in dense fog, bus and cars ahead, person on roadside, realistic`
+    - `dashcam photo, eye-level windshield view, Vietnamese road in strong low sun glare and backlight, bus and cars ahead, person on roadside, realistic`
+    - `dashcam photo, eye-level windshield view, Vietnamese highway with intense sunset backlight glare, passenger bus and cars ahead, pedestrian on shoulder`
+  - **G5 (Giờ tan tầm đông đúc):**
+    - `dashcam photo, eye-level windshield view, crowded Vietnamese city street at rush hour, city buses, cars, many motorbikes, pedestrians crossing`
+    - `dashcam photo, eye-level windshield view, busy Ho Chi Minh City intersection at evening rush hour, buses, cars, scooters, pedestrians`
+    - `dashcam photo, eye-level windshield view, congested Hanoi avenue at rush hour, buses, taxis, motorbikes, pedestrians on crosswalk`
+  - **Negative prompt (Colab SD v1.5):** `aerial view, top-down, cartoon, anime, 3d render, deformed, blurry, extra limbs, distorted car`
+- Số ảnh sinh ra: `25` ảnh (14 ảnh Gemini + 11 ảnh Stable Diffusion v1.5) — Số ảnh giữ lại: `24` ảnh (đã loại `1` ảnh là `g5_04.png` do sai góc nhìn dashcam từ trên cao xuống giống flycam/cầu vượt và xe bị biến dạng). Phân bố giữ lại: G1 (5), G2 (5), G3 (5), G4 (5), G5 (4).
 - Lỗi thường gặp ở ảnh AI:
+  - Chữ trên biển hiệu cửa hàng, biển số xe và bảng điện tử xe buýt thường bị méo hoặc sai chính tả tiếng Việt (rõ nhất ở ảnh Stable Diffusion v1.5 như `g5_03`, `g5_05`, và một số chi tiết nhỏ ở ảnh Gemini như `g2_02`, `g5_02`).
+  - Một số ảnh từ Stable Diffusion v1.5 dễ bị sai góc nhìn (góc cao như `g5_04.png` phải loại bỏ) hoặc hình dáng xe/người ở xa bị nhòe, biến dạng nhẹ (`g1_04`, `g3_04`, `g5_03`).
+  - Thỉnh thoảng xuất hiện chữ/timestamp dashcam giả ở góc ảnh (`g1_03`, `g2_02`, `g2_03`, `g5_02`) hoặc prompt yêu cầu có xe buýt và người nhưng model bỏ sót bớt đối tượng (`g4_04`, `g4_05`).
 - So với ảnh CARLA, ảnh AI hơn gì và kém gì:
+  - **Hơn CARLA:** Bối cảnh đường phố Việt Nam rất chân thực (nhà ống, dây điện, biển hiệu tiếng Việt, xe máy đông đúc, áo mưa, nón lá, xe buýt nội đô); hiệu ứng thời tiết như mưa rơi nặng hạt, sương mù, ánh đèn phản chiếu mặt đường ướt và ngược sáng mặt trời tự nhiên hơn hẳn; không mắc lỗi vật lý xuyên tường/xuyên cột/leo vỉa hè như CARLA; tạo được ngay các kịch bản đa dạng mà bộ CARLA thiếu (trẻ em, ngõ hẹp, giờ tan tầm).
+  - **Kém CARLA:** Không có ground-truth nhãn tự động (bounding box 2D, instance/semantic segmentation, chỉ số `visibility`) nên phải gán nhãn thủ công và dễ sót vật nhỏ/bị che; khó kiểm soát chính xác vị trí hình học (khoảng cách mét, góc đặt xe buýt) và không sinh được chuỗi frame liên tục nhất quán theo thời gian (temporal consistency) như mô phỏng 3D.
